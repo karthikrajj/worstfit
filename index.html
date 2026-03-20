@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Web-based simulation of memory management techniques using Worst Fit allocation — CRT terminal interface." />
+  <title>Memory Management Simulator — Worst Fit Allocation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- CRT scanline overlay -->
+  <div class="crt-overlay"></div>
+
+  <!-- Grid + floating particles -->
+  <div class="bg-particles" id="bgParticles"></div>
+
+  <header>
+    <div class="header-inner">
+      <div class="logo">
+        <svg width="30" height="30" viewBox="0 0 30 30" fill="none">
+          <rect x="2" y="5" width="6" height="20" rx="1" fill="#00ff9f" opacity="0.9"/>
+          <rect x="12" y="2" width="6" height="26" rx="1" fill="#00d4ff" opacity="0.8"/>
+          <rect x="22" y="8" width="6" height="14" rx="1" fill="#ffb800" opacity="0.7"/>
+        </svg>
+        <h1>MEM_SIM</h1>
+      </div>
+      <div class="header-right">
+        <div class="status-dot"></div>
+        <span class="badge">WORST-FIT v2.0</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Ticker tape -->
+  <div class="ticker-bar">
+    <div class="ticker-track" id="tickerTrack">
+      <span>▸ worst fit selects the largest available partition for each request</span>
+      <span>▸ maximizes remaining free space after allocation</span>
+      <span>▸ can lead to larger external fragmentation over time</span>
+      <span>▸ fixed partitioning may cause internal fragmentation</span>
+      <span>▸ variable partitioning splits blocks to reduce waste</span>
+      <span>▸ compaction can reclaim externally fragmented memory</span>
+      <span>▸ worst fit selects the largest available partition for each request</span>
+      <span>▸ maximizes remaining free space after allocation</span>
+      <span>▸ can lead to larger external fragmentation over time</span>
+      <span>▸ fixed partitioning may cause internal fragmentation</span>
+      <span>▸ variable partitioning splits blocks to reduce waste</span>
+      <span>▸ compaction can reclaim externally fragmented memory</span>
+    </div>
+  </div>
+
+  <!-- Stats bar -->
+  <div class="stats-bar" id="statsBar">
+    <div class="stat-cell">
+      <div class="stat-label">Total Memory</div>
+      <div class="stat-value" id="statTotal">— KB</div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-label">Free</div>
+      <div class="stat-value" id="statFree">— KB</div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-label">Used</div>
+      <div class="stat-value" id="statUsed">— KB</div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-label">Processes</div>
+      <div class="stat-value" id="statProcs">0</div>
+    </div>
+  </div>
+
+  <main>
+    <!-- ─── Config Terminal ─── -->
+    <section class="panel input-panel" id="inputPanel">
+      <div class="panel-header">
+        <div class="panel-dots"><span></span><span></span><span></span></div>
+        <h2 class="panel-title">Config Terminal</h2>
+      </div>
+      <div class="panel-body">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="processId">Process ID</label>
+            <input type="text" id="processId" placeholder="P1" autocomplete="off" />
+          </div>
+          <div class="form-group">
+            <label for="processSize">Size (KB)</label>
+            <input type="number" id="processSize" placeholder="200" min="1" />
+          </div>
+          <div class="form-group full-width">
+            <label for="memoryBlocks">Block Sizes (KB, comma-sep, min 4)</label>
+            <input type="text" id="memoryBlocks" placeholder="100, 500, 200, 300, 600" />
+          </div>
+          <div class="form-group">
+            <label for="partitionType">Partition Mode</label>
+            <select id="partitionType">
+              <option value="fixed">Fixed</option>
+              <option value="variable">Variable</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="allocTechnique">Algorithm</label>
+            <select id="allocTechnique" disabled>
+              <option value="worst-fit">Worst Fit</option>
+            </select>
+          </div>
+        </div>
+        <div class="btn-group">
+          <button class="btn btn-primary" id="btnAllocate">
+            <span class="btn-icon">▶</span> Allocate
+          </button>
+          <button class="btn btn-secondary" id="btnNext">
+            <span class="btn-icon">+</span> Next
+          </button>
+          <button class="btn btn-danger" id="btnReset">
+            <span class="btn-icon">↺</span> Reset
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── Memory Address Map ─── -->
+    <section class="panel viz-panel" id="vizPanel">
+      <div class="panel-header">
+        <div class="panel-dots"><span></span><span></span><span></span></div>
+        <h2 class="panel-title">Memory Address Map</h2>
+      </div>
+      <div class="panel-body">
+        <div class="legend">
+          <div class="legend-item"><span class="swatch allocated"></span> Allocated</div>
+          <div class="legend-item"><span class="swatch free"></span> Free</div>
+          <div class="legend-item"><span class="swatch fragmentation"></span> Fragmentation</div>
+        </div>
+        <div class="hex-ruler" id="hexRuler"></div>
+        <div class="memory-container" id="memoryContainer">
+          <div class="empty-state" id="emptyState">
+            <div class="empty-icon">█</div>
+            <p>> awaiting memory configuration_</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── System Log ─── -->
+    <section class="panel info-panel" id="infoPanel">
+      <div class="panel-header">
+        <div class="panel-dots"><span></span><span></span><span></span></div>
+        <h2 class="panel-title">System Log</h2>
+      </div>
+      <div class="panel-body">
+        <div class="log-container" id="logContainer">
+          <div class="log-empty">> no allocations logged_</div>
+        </div>
+
+        <hr class="info-divider" />
+
+        <h3 class="panel-title" style="font-size:0.65rem; margin-bottom:0.75rem;">Process Table</h3>
+        <div class="table-wrap" id="processTableWrap">
+          <table id="processTable">
+            <thead>
+              <tr>
+                <th>PID</th>
+                <th>Size</th>
+                <th>Block</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="processTableBody">
+            </tbody>
+          </table>
+        </div>
+
+        <hr class="info-divider" />
+
+        <h3 class="panel-title" style="font-size:0.65rem; margin-bottom:0.75rem;">Frag Analysis</h3>
+        <div class="frag-summary" id="fragSummary">
+          <p class="frag-empty">> no fragmentation data_</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>MEM_SIM // WORST-FIT ALLOCATION // OS CONCEPTS TERMINAL v2.0</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
