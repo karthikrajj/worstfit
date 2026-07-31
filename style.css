@@ -61,6 +61,7 @@ body {
   background-image:
     linear-gradient(rgba(0,255,159,0.04) 1px, transparent 1px),
     linear-gradient(90deg, rgba(0,255,159,0.04) 1px, transparent 1px);
+   
   background-size: 32px 32px;
 }
 
@@ -159,6 +160,7 @@ header {
   animation: blink 1.8s ease-in-out infinite;
 }
 
+
 @keyframes blink {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.25; }
@@ -176,6 +178,7 @@ header {
   text-shadow: 0 0 8px var(--phosphor-glow);
 }
 
+
 /* ─── Ticker Tape ─── */
 .ticker-bar {
   background: var(--bg-surface);
@@ -185,11 +188,13 @@ header {
   z-index: 50;
 }
 
+
 .ticker-track {
   display: flex;
   animation: tickerScroll 40s linear infinite;
   white-space: nowrap;
 }
+
 
 .ticker-track span {
   font-family: var(--font-mono);
